@@ -1,22 +1,44 @@
 # SightLine (Open Projects, ML Team)
 
-Status: in progress (Fall 2026).
+Scoring pipeline that picks the best moments from a day of smart-glasses video. Team project through Open Projects (Fall 2026), split into iOS, backend and ML sub-teams.
 
 ## Problem
 
-SightLine is a mobile app that connects to a user's Meta Ray-Ban glasses, captures audio and video throughout the day, and outputs a 60-second edited recap video at the end of the day. Team project through Open Projects, split into iOS, backend, and ML sub-teams.
+SightLine is a mobile app that connects to a user's Meta Ray-Ban glasses, captures video throughout the day, and outputs a 60-second edited recap at the end of the day. The ML team has to decide which seconds of a whole day deserve to be in that recap.
 
-## Approach
+## Workflow
 
-The ML pipeline pulls footage from the glasses, breaks it into clips, ranks the clips with multimodal models using audio and visual cues, and assembles the top clips into a daily recap through automated video rendering.
+```mermaid
+flowchart TD
+    A["Day of video<br/>files named YYYYMMDD_HHMMSS.mp4"] --> B["Cut into 5-second windows"]
+    B --> C["Sample 3 frames per window<br/>shrunk to 640 px"]
+    C --> D["Quality<br/>sharpness: variance of the Laplacian"]
+    C --> E["CLIP score<br/>ViT-B/32 vs good-moment and boring prompts"]
+    C --> F["Novelty<br/>1 - similarity to the day's average embedding"]
+    D --> G["Within-day percentile rank<br/>per signal"]
+    E --> G
+    F --> G
+    G --> H["Weighted blend<br/>clip 0.5, quality 0.3, novelty 0.2"]
+    H --> I["Window score from 0 to 1"]
+    I --> J["MMR selection<br/>6 to 12 windows, varied in look and time"]
+    J --> K["Stitch in time order<br/>60-second recap"]
+```
 
-- **My role:** member of the ML team, which builds and fine-tunes the computer vision and audio scoring models that pick the top moments of each day.
-- **My contribution so far:** we just got started, so there is nothing to show for my part yet.
+## My contribution
+
+I am on the ML team and built two merged pieces of the pipeline in the team repo:
+
+- **CLIP embedding stage** (SIG-22): samples frames from each window and embeds them with CLIP ViT-B/32, with a nearest-neighbor check on the embeddings.
+- **Scoring pipeline MVP** (SIG-63): the quality, CLIP and novelty signals, the percentile ranking and weighted blend, MMR selection of the recap windows, and an evaluation script.
 
 ## Result
 
-No results yet, the project is in progress.
+On a small test set (3 videos, 3.4 minutes of footage, 41 windows that I rated by hand), the window scores had a Spearman correlation of 0.893 with my ratings, and the 12 picked windows contained 9 of my top 10 moments. This is a small check, not a benchmark. The pipeline scores video only, and it ran on CPU at about 26 seconds of compute per minute of footage.
+
+## Tools
+
+Python, PyTorch, OpenCLIP, OpenCV, NumPy, SciPy.
 
 ## Code availability
 
-This is a team project and its code isn't posted here. I'm glad to talk through my part directly, reach out at vdkarthikeya@berkeley.edu.
+This is a team project and its code is in the team's repository, not here. I am glad to talk through my part directly. Reach out at vdkarthikeya@berkeley.edu.
