@@ -33,7 +33,7 @@ I am on the ML team and built two merged pieces of the pipeline in the team repo
 
 ## Result
 
-On a small test set (3 videos, 3.4 minutes of footage, 41 windows that I rated by hand), the window scores had a Spearman correlation of 0.893 with my ratings, and the 12 picked windows contained 9 of my top 10 moments. This is a small check, not a benchmark. The pipeline scores video only, and it ran on CPU at about 26 seconds of compute per minute of footage.
+The pipeline scores video only (no audio) and runs on CPU, at about 26 seconds of compute per minute of footage on a laptop. I evaluate it with Spearman correlation and top-10 recall against human ratings, but my test set is only 3 short videos and the ratings were drafted from contact sheets, not by the person who filmed. Those numbers are indicative only, so I am not reporting them until the team's ground-truth footage exists.
 
 ## Tools
 
