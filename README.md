@@ -6,6 +6,10 @@ Scoring pipeline that picks the best moments from a day of smart-glasses video. 
 
 SightLine is a mobile app that connects to a user's Meta Ray-Ban glasses, captures video throughout the day, and outputs a 60-second edited recap at the end of the day. The ML team has to decide which seconds of a whole day deserve to be in that recap.
 
+<p align="center"><img src="assets/schematic.png" alt="Schematic of the scoring pipeline: bars for each 5-second window split into three scores, and 12 picked windows filling a 60-second recap" width="640"></p>
+
+A schematic of the scoring pipeline, not real footage. Each bar is a 5-second window split into its three scores, and the 12 picked windows fill the 60-second recap. I do not post the real footage because it shows classmates.
+
 ## Workflow
 
 ```mermaid
